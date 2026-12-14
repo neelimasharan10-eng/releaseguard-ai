@@ -1,0 +1,17 @@
+{
+  "issues": [
+    {
+      "key": "REL-301",
+      "summary": "Regression bug still blocking rollout",
+      "description_plain": "Defect reproduced in staging",
+      "status": {"name": "Done", "category": "Done"},
+      "priority": {"name": "Low"},
+      "comments": [
+        {
+          "id": "1001",
+          "body_plain": "Treating as Blocker priority until fixVersion includes 2.0.0"
+        }
+      ]
+    }
+  ]
+}

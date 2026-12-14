@@ -1,0 +1,17 @@
+{
+  "issues": [
+    {
+      "key": "REL-101",
+      "summary": "Blocker defect in payment flow",
+      "status": {"name": "In Progress", "category": "In Progress"},
+      "priority": {"name": "Blocker"},
+      "changelog": [
+        {
+          "items": [
+            {"field": "priority", "from_string": "High", "to_string": "Blocker"}
+          ]
+        }
+      ]
+    }
+  ]
+}

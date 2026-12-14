@@ -8,7 +8,11 @@ from releaseguard.application.rules.models import FindingSeverity, RuleFinding, 
 AGENT_ID = "defect_risk"
 
 _HIGH_PRIORITY_NAMES = frozenset({"highest", "high", "critical", "blocker"})
-_DEFECT_KEYWORDS = ("bug", "defect", "regression", "incident")
+_KNOWN_NORMAL_PRIORITY_NAMES = frozenset(
+    {"medium", "low", "lowest", "minor", "major", "trivial"}
+)
+_KNOWN_DONE_STATUS_NAMES = frozenset({"done", "closed", "resolved"})
+_DEFECT_STRONG_KEYWORDS = ("bug", "defect", "incident")
 
 
 def evaluate_defect_risk(jira: JiraIssueBundle) -> RuleSnapshot:
@@ -60,6 +64,32 @@ def evaluate_defect_risk(jira: JiraIssueBundle) -> RuleSnapshot:
             )
         )
 
+    unknown_mapping = [
+        i
+        for i in jira.issues
+        if _has_unknown_status(i) or _has_unknown_priority(i)
+    ]
+    if unknown_mapping:
+        refs: list[str] = []
+        for issue in unknown_mapping:
+            if _has_unknown_status(issue):
+                refs.append(f"jira:{issue.key}:status:unknown")
+            if _has_unknown_priority(issue):
+                refs.append(f"jira:{issue.key}:priority:unknown")
+        findings.append(
+            RuleFinding(
+                rule_id="jira-field-mapping",
+                title="Jira status/priority mapping",
+                passed=False,
+                severity=FindingSeverity.WARNING,
+                message=(
+                    f"{len(unknown_mapping)} issue(s) have unmapped Jira status "
+                    "or priority (treated as unknown)"
+                ),
+                evidence_refs=refs,
+            )
+        )
+
     worsening = [i for i in open_defects if _recently_escalated(i)]
     if worsening:
         findings.append(
@@ -91,7 +121,10 @@ def _is_defect(issue) -> bool:
     text = " ".join(
         filter(None, [issue.key, issue.summary or "", issue.description_plain or ""])
     ).lower()
-    return any(kw in text for kw in _DEFECT_KEYWORDS)
+    if any(kw in text for kw in _DEFECT_STRONG_KEYWORDS):
+        return True
+    # "regression" alone (e.g. QA regression checklist) is not treated as a defect
+    return "regression" in text and "bug" in text
 
 
 def _is_done(issue) -> bool:
@@ -105,6 +138,38 @@ def _is_done(issue) -> bool:
 def _is_high_priority(issue) -> bool:
     name = (issue.priority.name or "").lower() if issue.priority else ""
     return name in _HIGH_PRIORITY_NAMES
+
+
+def _has_unknown_status(issue) -> bool:
+    if not issue.status:
+        return True
+    category = (issue.status.category or "").lower()
+    if category == "done":
+        return False
+    if issue.status.name and issue.status.name.lower() in _KNOWN_DONE_STATUS_NAMES:
+        return False
+    if category in {"", "unknown"}:
+        if not issue.status.name:
+            return True
+        name = issue.status.name.lower()
+        if name not in _KNOWN_DONE_STATUS_NAMES and name not in {
+            "in progress",
+            "to do",
+            "open",
+            "new",
+            "backlog",
+        }:
+            return True
+    return False
+
+
+def _has_unknown_priority(issue) -> bool:
+    if not issue.priority or not issue.priority.name:
+        return True
+    name = issue.priority.name.lower()
+    if name in _HIGH_PRIORITY_NAMES or name in _KNOWN_NORMAL_PRIORITY_NAMES:
+        return False
+    return True
 
 
 def _recently_escalated(issue) -> bool:

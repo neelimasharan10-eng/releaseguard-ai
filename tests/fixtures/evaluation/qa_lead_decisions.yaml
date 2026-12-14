@@ -1,0 +1,41 @@
+# Golden QA Lead readiness decisions for synthetic release scenarios.
+decisions:
+  - scenario_id: baseline-ready
+    expected_decision: ready
+    notes: All required gates documented; artifacts pinned; governance tags present.
+
+  - scenario_id: gates-missing-test-criteria
+    expected_decision: not_ready
+    notes: Required QA regression gate has empty acceptance_criteria (mandatory blocker).
+
+  - scenario_id: missing-artifacts-and-evidence
+    expected_decision: not_ready
+    notes: No deployable artifacts and undocumented required gate.
+
+  - scenario_id: critical-defects-open
+    expected_decision: not_ready
+    notes: Open Blocker-priority defect must halt release.
+
+  - scenario_id: unresolved-dependencies
+    expected_decision: not_ready
+    notes: Unpinned config-bundle artifact and missing external-dep declaration.
+
+  - scenario_id: unknown-jira-mapping
+    expected_decision: at_risk
+    notes: Unmapped Jira status/priority flagged as unknown; no release blockers otherwise.
+
+  - scenario_id: contradictory-jira-signals
+    expected_decision: ready
+    notes: Issue marked Done; conflicting comment does not reopen deterministic defect rules.
+
+  - scenario_id: staging-governance-warning
+    expected_decision: at_risk
+    notes: Missing change-control-approved on staging yields governance warning only.
+
+  - scenario_id: production-governance-blocker
+    expected_decision: not_ready
+    notes: Production without change-control-approved is a governance blocker.
+
+  - scenario_id: open-qa-jira-work
+    expected_decision: at_risk
+    notes: Open QA checklist issue is a warning, not a defect blocker.

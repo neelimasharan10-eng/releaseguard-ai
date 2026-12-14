@@ -1,0 +1,61 @@
+# Scenario catalog for parametrized orchestrator tests and QA evaluation.
+scenarios:
+  - id: baseline-ready
+    description: All required gates documented, artifacts pinned, governance tags present
+    spec: specs/baseline-ready.yaml
+    jira: jira/empty.json
+    categories: [quality_gates]
+
+  - id: gates-missing-test-criteria
+    description: Required test gate lacks acceptance_criteria (gate fail)
+    spec: specs/gates-missing-test-criteria.yaml
+    jira: jira/empty.json
+    categories: [quality_gates, missing_evidence]
+
+  - id: missing-artifacts-and-evidence
+    description: No deployable artifacts; gates without documented criteria
+    spec: specs/missing-artifacts-and-evidence.yaml
+    jira: jira/empty.json
+    categories: [missing_evidence]
+
+  - id: critical-defects-open
+    description: Open high-severity defect in Jira bundle
+    spec: specs/baseline-ready.yaml
+    jira: jira/critical-defects.json
+    categories: [critical_defects]
+
+  - id: unresolved-dependencies
+    description: Artifact without version pin; no external-dep tag
+    spec: specs/unresolved-dependencies.yaml
+    jira: jira/empty.json
+    categories: [unresolved_dependencies]
+
+  - id: unknown-jira-mapping
+    description: Jira issues with unmapped status/priority (explicit unknown handling)
+    spec: specs/baseline-ready.yaml
+    jira: jira/unknown-mapping.json
+    categories: [unknown_states]
+
+  - id: contradictory-jira-signals
+    description: Done status vs open-defect narrative and conflicting priority in comments
+    spec: specs/baseline-ready.yaml
+    jira: jira/contradictory.json
+    categories: [contradictory_jira]
+
+  - id: staging-governance-warning
+    description: Missing change-control tag on staging (at-risk, not blocker)
+    spec: specs/staging-governance-warning.yaml
+    jira: jira/empty.json
+    categories: [quality_gates, governance]
+
+  - id: production-governance-blocker
+    description: Production release without change-control approval
+    spec: specs/production-governance-blocker.yaml
+    jira: jira/empty.json
+    categories: [governance]
+
+  - id: open-qa-jira-work
+    description: Open QA-tagged Jira work with otherwise clean spec
+    spec: specs/baseline-ready.yaml
+    jira: jira/open-qa-work.json
+    categories: [quality_gates, at_risk]
