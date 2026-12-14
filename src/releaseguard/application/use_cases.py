@@ -11,6 +11,8 @@ from releaseguard.domain.entities import (
     ReleaseCheckResult,
     ReleaseReadinessReport,
 )
+from releaseguard.application.orchestrator.orchestrator import ReleaseReadinessOrchestrator
+from releaseguard.application.orchestrator.schema import ConsolidatedReleaseReport
 from releaseguard.domain.ports import JiraIssueReader, ReadinessEvaluator, ReleaseSpecLoader
 from releaseguard.infrastructure.jira.errors import JiraNotConfiguredError
 from releaseguard.infrastructure.jira.models import JiraReleaseTicket
@@ -131,3 +133,52 @@ class RuleBasedReadinessEvaluator(ReadinessEvaluator):
         if empty:
             return False, f"Gate '{gate_spec.name}' has empty acceptance criteria"
         return True, f"Gate '{gate_spec.name}' criteria documented ({len(gate_spec.acceptance_criteria)} items)"
+
+
+class OrchestrateReleaseReadiness:
+    def __init__(
+        self,
+        spec_loader: ReleaseSpecLoader,
+        orchestrator: ReleaseReadinessOrchestrator,
+        fetch_jira: FetchReleaseTicketsByJql,
+        default_specs_dir: Path,
+    ) -> None:
+        self._spec_loader = spec_loader
+        self._orchestrator = orchestrator
+        self._fetch_jira = fetch_jira
+        self._default_specs_dir = default_specs_dir
+
+    async def from_path(
+        self,
+        spec_path: str,
+        *,
+        jql: str | None = None,
+        max_jira_issues: int | None = None,
+    ) -> ConsolidatedReleaseReport:
+        resolved = self._resolve_path(spec_path)
+        spec = self._spec_loader.load(resolved)
+        jira_issues = self._maybe_fetch_jira(jql, max_issues=max_jira_issues)
+        return await self._orchestrator.orchestrate(spec, jira_issues=jira_issues)
+
+    async def from_spec(
+        self,
+        spec: ReleaseSpecification,
+        *,
+        jql: str | None = None,
+        max_jira_issues: int | None = None,
+    ) -> ConsolidatedReleaseReport:
+        jira_issues = self._maybe_fetch_jira(jql, max_issues=max_jira_issues)
+        return await self._orchestrator.orchestrate(spec, jira_issues=jira_issues)
+
+    def _maybe_fetch_jira(
+        self, jql: str | None, *, max_issues: int | None
+    ) -> list[JiraReleaseTicket] | None:
+        if not jql:
+            return None
+        return self._fetch_jira.execute(jql, max_issues=max_issues)
+
+    def _resolve_path(self, spec_path: str) -> Path:
+        p = Path(spec_path)
+        if p.is_absolute():
+            return p
+        return self._default_specs_dir / p
