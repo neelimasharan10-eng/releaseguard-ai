@@ -39,6 +39,21 @@ Environment variables (see `.env.example`):
 | `RELEASEGUARD_SECRET_KEY` | Signing/encryption secret (required in production) |
 | `RELEASEGUARD_SPECS_DIR` | Default directory for release spec files |
 
+## Streamlit dashboard
+
+Interactive, **read-only** QA release assessment UI (Jira fix version + optional project key).
+
+```bash
+pip install -e ".[dashboard,dev]"
+streamlit run src/releaseguard/dashboard/app.py
+# or
+releaseguard-dashboard
+```
+
+When `RELEASEGUARD_JIRA_BASE_URL`, `RELEASEGUARD_JIRA_EMAIL`, and `RELEASEGUARD_JIRA_API_TOKEN` are set, the dashboard runs JQL such as `fixVersion = "{version}" AND project = PROJ`. Otherwise a **demo mode** banner is shown and sample issues are used.
+
+Exports use **openpyxl** (Excel) and **reportlab** (PDF); both are included in the `[dashboard]` optional extra.
+
 ## Tests
 
 ```bash
