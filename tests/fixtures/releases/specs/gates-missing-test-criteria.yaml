@@ -1,0 +1,23 @@
+release_id: rg-fixture-gate-fail
+version: 1.1.0
+environment: staging
+metadata:
+  owner: qa-lead
+  team: platform-release
+  tags:
+    - runbook:deploy-api
+    - change-control-approved
+    - external-dep:postgres
+quality_gates:
+  - id: unit-tests
+    name: Unit tests
+    required: true
+    acceptance_criteria:
+      - All unit tests green
+  - id: regression-qa
+    name: QA regression suite
+    required: true
+    acceptance_criteria: []
+artifacts:
+  - name: api-service
+    version: "1.1.0"

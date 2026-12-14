@@ -1,0 +1,13 @@
+release_id: rg-fixture-missing-evidence
+version: 0.9.0
+environment: staging
+metadata:
+  owner: ""
+  team: platform-release
+  tags: []
+quality_gates:
+  - id: deploy-check
+    name: Deploy readiness
+    required: true
+    acceptance_criteria: []
+artifacts: []

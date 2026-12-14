@@ -1,0 +1,18 @@
+release_id: rg-fixture-staging-warn
+version: 1.0.0
+environment: staging
+metadata:
+  owner: qa-lead
+  team: platform-release
+  tags:
+    - runbook:deploy-api
+    - external-dep:redis
+quality_gates:
+  - id: smoke-qa
+    name: QA smoke suite
+    required: true
+    acceptance_criteria:
+      - Smoke suite passed
+artifacts:
+  - name: api-service
+    version: "1.0.0"

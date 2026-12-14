@@ -1,0 +1,10 @@
+{
+  "issues": [
+    {
+      "key": "REL-401",
+      "summary": "QA regression checklist for release 2.0",
+      "status": {"name": "In Progress", "category": "In Progress"},
+      "priority": {"name": "Medium"}
+    }
+  ]
+}

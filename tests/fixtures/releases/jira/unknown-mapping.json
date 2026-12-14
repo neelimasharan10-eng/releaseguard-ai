@@ -1,0 +1,16 @@
+{
+  "issues": [
+    {
+      "key": "REL-201",
+      "summary": "Flaky test investigation",
+      "status": {"name": "AwaitingVendor", "category": "unknown"},
+      "priority": {"name": "P999-Unmapped"}
+    },
+    {
+      "key": "REL-202",
+      "summary": "Config drift check",
+      "status": null,
+      "priority": null
+    }
+  ]
+}

@@ -50,6 +50,9 @@ class ReleaseDecisionAgent(BaseSpecialisedAgentRunner):
             if not f.passed and f.severity == FindingSeverity.WARNING
         )
 
+        # INVARIANT: recommendation is derived only from deterministic rule findings.
+        # LLM insights (including a malicious analyzer claiming "go") must never
+        # override mandatory blockers from governance, gates, or critical defects.
         if blockers:
             recommendation = ReleaseRecommendation.NO_GO
         elif warnings:
