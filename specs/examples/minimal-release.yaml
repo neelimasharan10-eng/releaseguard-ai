@@ -1,0 +1,29 @@
+release_id: rg-demo-2025-12
+version: 1.0.0-rc1
+environment: staging
+metadata:
+  owner: qa-platform
+  team: release-engineering
+  tags:
+    - quarterly-release
+artifacts:
+  - name: api-service
+    version: 1.0.0-rc1
+    repository: releaseguard-ai
+quality_gates:
+  - id: unit-tests
+    name: Unit test pass rate
+    required: true
+    acceptance_criteria:
+      - "Coverage >= 80% on changed packages"
+      - "Zero failing unit tests on main branch"
+  - id: smoke-tests
+    name: Staging smoke suite
+    required: true
+    acceptance_criteria:
+      - "All P0 smoke scenarios green in staging"
+  - id: release-notes
+    name: Release notes published
+    required: false
+    acceptance_criteria:
+      - "CHANGELOG entry for version"

@@ -1,0 +1,119 @@
+"""Application use cases."""
+
+from datetime import UTC, datetime
+from pathlib import Path
+
+from releaseguard.application.models import ReleaseSpecification
+from releaseguard.domain.entities import (
+    CheckSeverity,
+    QualityGate,
+    ReadinessStatus,
+    ReleaseCheckResult,
+    ReleaseReadinessReport,
+)
+from releaseguard.domain.ports import ReadinessEvaluator, ReleaseSpecLoader
+
+
+class EvaluateReleaseReadiness:
+    def __init__(
+        self,
+        spec_loader: ReleaseSpecLoader,
+        evaluator: ReadinessEvaluator,
+        default_specs_dir: Path,
+    ) -> None:
+        self._spec_loader = spec_loader
+        self._evaluator = evaluator
+        self._default_specs_dir = default_specs_dir
+
+    def from_path(self, spec_path: str) -> ReleaseReadinessReport:
+        resolved = self._resolve_path(spec_path)
+        spec = self._spec_loader.load(resolved)
+        return self._evaluator.evaluate(spec)
+
+    def from_spec(self, spec: ReleaseSpecification) -> ReleaseReadinessReport:
+        return self._evaluator.evaluate(spec)
+
+    def _resolve_path(self, spec_path: str) -> Path:
+        p = Path(spec_path)
+        if p.is_absolute():
+            return p
+        return self._default_specs_dir / p
+
+
+class RuleBasedReadinessEvaluator(ReadinessEvaluator):
+    """Deterministic evaluator stub until AI/Jira integrations land."""
+
+    def evaluate(self, spec: ReleaseSpecification) -> ReleaseReadinessReport:
+        results: list[ReleaseCheckResult] = []
+        blockers_failed = 0
+        warnings = 0
+
+        if not spec.artifacts:
+            results.append(
+                ReleaseCheckResult(
+                    gate_id="artifacts-defined",
+                    passed=False,
+                    message="No deployable artifacts listed",
+                    severity=CheckSeverity.WARNING,
+                )
+            )
+            warnings += 1
+        else:
+            results.append(
+                ReleaseCheckResult(
+                    gate_id="artifacts-defined",
+                    passed=True,
+                    message=f"{len(spec.artifacts)} artifact(s) declared",
+                    severity=CheckSeverity.INFO,
+                )
+            )
+
+        for gate_spec in spec.quality_gates:
+            gate = QualityGate(
+                id=gate_spec.id,
+                name=gate_spec.name,
+                required=gate_spec.required,
+                description=gate_spec.description,
+            )
+            passed, message = self._evaluate_gate(gate_spec)
+            severity = CheckSeverity.BLOCKER if gate.required else CheckSeverity.WARNING
+            results.append(
+                ReleaseCheckResult(
+                    gate_id=gate.id,
+                    passed=passed,
+                    message=message,
+                    severity=severity,
+                )
+            )
+            if not passed and gate.required:
+                blockers_failed += 1
+            elif not passed:
+                warnings += 1
+
+        if blockers_failed:
+            status = ReadinessStatus.NOT_READY
+            summary = f"{blockers_failed} required gate(s) not satisfied"
+        elif warnings:
+            status = ReadinessStatus.AT_RISK
+            summary = f"Release at risk: {warnings} warning(s)"
+        else:
+            status = ReadinessStatus.READY
+            summary = "All quality gates satisfied"
+
+        return ReleaseReadinessReport(
+            release_id=spec.release_id,
+            version=spec.version,
+            status=status,
+            evaluated_at=datetime.now(UTC),
+            check_results=results,
+            summary=summary,
+        )
+
+    def _evaluate_gate(self, gate_spec) -> tuple[bool, str]:
+        if not gate_spec.acceptance_criteria:
+            return True, f"Gate '{gate_spec.name}' has no criteria (auto-pass)"
+        # Stub: require non-empty criteria strings
+        empty = [c for c in gate_spec.acceptance_criteria if not c.strip()]
+        if empty:
+            return False, f"Gate '{gate_spec.name}' has empty acceptance criteria"
+        return True, f"Gate '{gate_spec.name}' criteria documented ({len(gate_spec.acceptance_criteria)} items)"
