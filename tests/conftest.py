@@ -18,6 +18,9 @@ def _test_env(monkeypatch: pytest.MonkeyPatch) -> None:
     from releaseguard.api.dependencies import get_evaluate_use_case
 
     get_evaluate_use_case.cache_clear()
+    from releaseguard.api.dependencies import get_fetch_jira_issues_use_case
+
+    get_fetch_jira_issues_use_case.cache_clear()
 
 
 @pytest.fixture

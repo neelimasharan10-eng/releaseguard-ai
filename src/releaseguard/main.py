@@ -6,7 +6,7 @@ from fastapi import FastAPI
 
 from releaseguard.api.dependencies import get_settings
 from releaseguard.api.exception_handlers import register_exception_handlers
-from releaseguard.api.routes import health, releases
+from releaseguard.api.routes import health, jira, releases
 from releaseguard.infrastructure.logging import configure_logging
 
 
@@ -29,6 +29,7 @@ def create_app() -> FastAPI:
     register_exception_handlers(app)
     app.include_router(health.router)
     app.include_router(releases.router, prefix="/api/v1")
+    app.include_router(jira.router, prefix="/api/v1")
     return app
 
 

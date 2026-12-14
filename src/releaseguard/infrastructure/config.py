@@ -24,6 +24,32 @@ class Settings(BaseSettings):
     secret_key: SecretStr = Field(default=SecretStr("dev-only-insecure-key"))
     specs_dir: Path = Field(default=Path("specs/examples"))
 
+    jira_base_url: str | None = Field(
+        default=None,
+        description="Jira Cloud site URL (e.g. https://your-domain.atlassian.net)",
+    )
+    jira_email: str | None = Field(
+        default=None,
+        description="Atlassian account email for API basic auth",
+    )
+    jira_api_token: SecretStr | None = Field(
+        default=None,
+        description="Jira API token (Atlassian account settings)",
+    )
+    jira_acceptance_criteria_field_id: str | None = Field(
+        default=None,
+        description="Optional Jira custom field id holding acceptance criteria",
+    )
+
+    @property
+    def jira_configured(self) -> bool:
+        return bool(
+            self.jira_base_url
+            and self.jira_email
+            and self.jira_api_token
+            and self.jira_api_token.get_secret_value()
+        )
+
     @property
     def environment(self) -> Environment:
         return self.env

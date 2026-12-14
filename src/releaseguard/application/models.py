@@ -70,6 +70,87 @@ class ReadinessReportResponse(BaseModel):
     checks: list[ReadinessCheckResponse]
 
 
+class JiraSearchIssuesRequest(BaseModel):
+    jql: Annotated[str, Field(min_length=1)]
+    max_issues: int | None = Field(default=None, ge=1, le=500)
+
+
+class JiraUserResponse(BaseModel):
+    account_id: str | None = None
+    display_name: str | None = None
+    email_address: str | None = None
+
+
+class JiraIssueStatusResponse(BaseModel):
+    id: str | None = None
+    name: str | None = None
+    category: str | None = None
+
+
+class JiraNamedFieldResponse(BaseModel):
+    id: str | None = None
+    name: str | None = None
+
+
+class JiraCommentResponse(BaseModel):
+    id: str
+    author: JiraUserResponse | None = None
+    body_plain: str | None = None
+    created: datetime | None = None
+    updated: datetime | None = None
+
+
+class JiraIssueLinkResponse(BaseModel):
+    id: str | None = None
+    link_type: str | None = None
+    inward_issue_key: str | None = None
+    outward_issue_key: str | None = None
+
+
+class JiraChangelogItemResponse(BaseModel):
+    field: str | None = None
+    field_type: str | None = None
+    from_string: str | None = None
+    to_string: str | None = None
+
+
+class JiraChangelogEntryResponse(BaseModel):
+    id: str | None = None
+    author: JiraUserResponse | None = None
+    created: datetime | None = None
+    items: list[JiraChangelogItemResponse] = Field(default_factory=list)
+
+
+class JiraAttachmentResponse(BaseModel):
+    id: str
+    filename: str | None = None
+    mime_type: str | None = None
+    size: int | None = None
+    content_url: str | None = None
+    created: datetime | None = None
+    author: JiraUserResponse | None = None
+
+
+class JiraReleaseTicketResponse(BaseModel):
+    key: str
+    id: str | None = None
+    summary: str | None = None
+    description_plain: str | None = None
+    status: JiraIssueStatusResponse | None = None
+    priority: JiraNamedFieldResponse | None = None
+    assignee: JiraUserResponse | None = None
+    acceptance_criteria_plain: str | None = None
+    comments: list[JiraCommentResponse] = Field(default_factory=list)
+    issue_links: list[JiraIssueLinkResponse] = Field(default_factory=list)
+    changelog: list[JiraChangelogEntryResponse] = Field(default_factory=list)
+    attachments: list[JiraAttachmentResponse] = Field(default_factory=list)
+
+
+class JiraSearchIssuesResponse(BaseModel):
+    issues: list[JiraReleaseTicketResponse]
+    count: int
+
+
 class EvaluateReleaseRequest(BaseModel):
     spec_path: str | None = Field(
         default=None,
