@@ -11,7 +11,21 @@ from releaseguard.domain.entities import (
     ReleaseCheckResult,
     ReleaseReadinessReport,
 )
-from releaseguard.domain.ports import ReadinessEvaluator, ReleaseSpecLoader
+from releaseguard.domain.ports import JiraIssueReader, ReadinessEvaluator, ReleaseSpecLoader
+from releaseguard.infrastructure.jira.errors import JiraNotConfiguredError
+from releaseguard.infrastructure.jira.models import JiraReleaseTicket
+
+
+class FetchReleaseTicketsByJql:
+    def __init__(self, jira_reader: JiraIssueReader | None) -> None:
+        self._jira_reader = jira_reader
+
+    def execute(self, jql: str, *, max_issues: int | None = None) -> list[JiraReleaseTicket]:
+        if self._jira_reader is None:
+            raise JiraNotConfiguredError(
+                "Jira integration is not configured on this deployment"
+            )
+        return self._jira_reader.search_issues(jql, max_issues=max_issues)
 
 
 class EvaluateReleaseReadiness:
