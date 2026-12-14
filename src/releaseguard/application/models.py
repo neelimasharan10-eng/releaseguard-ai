@@ -160,3 +160,44 @@ class EvaluateReleaseRequest(BaseModel):
         default=None,
         description="Inline release specification (overrides spec_path when set)",
     )
+
+
+class RuleFindingResponse(BaseModel):
+    rule_id: str
+    title: str
+    passed: bool
+    severity: str
+    message: str
+    evidence_refs: list[str] = Field(default_factory=list)
+
+
+class AgentOutputEnvelopeResponse(BaseModel):
+    agent_id: str
+    output: dict
+
+
+class ConsolidatedReleaseReportResponse(BaseModel):
+    release_id: str
+    version: str
+    overall_status: str
+    evaluated_at: datetime
+    summary: str
+    findings: list[RuleFindingResponse]
+    evidence_refs: list[str]
+    agent_outputs: list[AgentOutputEnvelopeResponse]
+
+
+class OrchestrateReleaseRequest(BaseModel):
+    spec_path: str | None = Field(
+        default=None,
+        description="Path to YAML spec relative to specs dir or absolute",
+    )
+    inline_spec: ReleaseSpecification | None = Field(
+        default=None,
+        description="Inline release specification (overrides spec_path when set)",
+    )
+    jql: str | None = Field(
+        default=None,
+        description="Optional JQL; issues fetched read-only when Jira is configured",
+    )
+    max_jira_issues: int | None = Field(default=None, ge=1, le=500)

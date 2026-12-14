@@ -1,6 +1,8 @@
 """Map domain entities to API response models."""
 
 from releaseguard.application.models import (
+    AgentOutputEnvelopeResponse,
+    ConsolidatedReleaseReportResponse,
     JiraAttachmentResponse,
     JiraChangelogEntryResponse,
     JiraChangelogItemResponse,
@@ -13,9 +15,37 @@ from releaseguard.application.models import (
     JiraUserResponse,
     ReadinessCheckResponse,
     ReadinessReportResponse,
+    RuleFindingResponse,
 )
+from releaseguard.application.orchestrator.schema import ConsolidatedReleaseReport
 from releaseguard.domain.entities import ReleaseReadinessReport
 from releaseguard.infrastructure.jira.models import JiraReleaseTicket
+
+
+def to_consolidated_response(report: ConsolidatedReleaseReport) -> ConsolidatedReleaseReportResponse:
+    return ConsolidatedReleaseReportResponse(
+        release_id=report.release_id,
+        version=report.version,
+        overall_status=report.overall_status.value,
+        evaluated_at=report.evaluated_at,
+        summary=report.summary,
+        findings=[
+            RuleFindingResponse(
+                rule_id=f.rule_id,
+                title=f.title,
+                passed=f.passed,
+                severity=f.severity.value,
+                message=f.message,
+                evidence_refs=list(f.evidence_refs),
+            )
+            for f in report.findings
+        ],
+        evidence_refs=list(report.evidence_refs),
+        agent_outputs=[
+            AgentOutputEnvelopeResponse(agent_id=o.agent_id, output=o.output)
+            for o in report.agent_outputs
+        ],
+    )
 
 
 def to_readiness_response(report: ReleaseReadinessReport) -> ReadinessReportResponse:

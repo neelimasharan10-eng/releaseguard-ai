@@ -41,6 +41,23 @@ class Settings(BaseSettings):
         description="Optional Jira custom field id holding acceptance criteria",
     )
 
+    llm_enabled: bool = Field(
+        default=False,
+        description="When true, use a real LLM adapter (not yet shipped); stub used by default",
+    )
+    llm_api_key: SecretStr | None = Field(
+        default=None,
+        description="Optional API key for RELEASEGUARD_LLM_* integrations",
+    )
+    llm_model: str | None = Field(
+        default=None,
+        description="Optional model id for LLM analyzer",
+    )
+    llm_base_url: str | None = Field(
+        default=None,
+        description="Optional LLM API base URL",
+    )
+
     @property
     def jira_configured(self) -> bool:
         return bool(
